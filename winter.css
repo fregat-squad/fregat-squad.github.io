@@ -1,0 +1,91 @@
+/* Midnight pine, frosted glass, cranberry velvet and warm brass. */
+body, body.arcade {
+  background: radial-gradient(ellipse at 74% -16%, #365957 0, transparent 56%),
+    linear-gradient(155deg, #102e37, #10282d 48%, #071920);
+}
+.pixel-snow, .winter-garland { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.winter-sky { position: fixed; }
+.masthead .arcade-home, .masthead .city, .masthead .game-nav a,
+.home-games h2, .site-credit, .site-credit strong { color: #eef4ed; text-shadow: none; }
+.masthead .city svg, .masthead .game-nav a { color: inherit; }
+.masthead { color: #f0f3e7; }
+.masthead .game-nav a:hover, .masthead .game-nav a[aria-current="page"] { color: #172f30; background: #e7eddf; }
+.home-games h2 span { color: #e7c787; }
+.masthead .archive-link { background: #1d383b; border-color: #70877c; color: #f7edcf; }
+.masthead .archive-link:hover, .masthead .archive-link[aria-current] { background: #e2d9b8; color: #183330; }
+.arcade-home { position: relative; }
+.arcade-home::before, .intro h1::before {
+  content: ""; pointer-events: none; position: absolute; z-index: 1;
+  width: 29px; height: 21px; left: -3px; top: -7px; rotate: -13deg;
+  background: radial-gradient(circle at 88% 40%, #fff8e4 0 11%, transparent 13%),
+    linear-gradient(0deg,#cacfc1 0%,#fffef1 25%,#fae8d4 29%,#8d2333 30%,#bb3342 62%,#dd5b59);
+  clip-path: polygon(0 100%, 0 74%, 8% 69%, 14% 44%, 34% 11%, 50% 1%, 68% 7%, 89% 31%, 97% 29%, 100% 44%, 94% 54%, 83% 56%, 74% 44%, 73% 36%, 65% 35%, 75% 69%, 85% 72%, 85% 100%);
+}
+.intro h1 { position: relative; }
+.intro h1::before { width: .56em; height: .40em; top: -.26em; left: -.055em; rotate: -14deg; }
+.venue-photo { filter: saturate(.62) brightness(.77); }
+.intro::before { background: linear-gradient(90deg,#0b242bea,#0f262983 55%,#072b3229), linear-gradient(0deg,#101d20b0,transparent 58%); }
+.venue-snow { z-index: -1; opacity: .8; }
+.winter-garland { left: auto; right: 0; width: 74%; height: clamp(42px,8vh,84px); }
+.baubles { position:absolute; pointer-events:none; top:0; right:5%; width:clamp(94px,12vw,198px); height:44%; }
+.baubles b,.baubles i {
+  position:absolute; top:55%; right:0; width:clamp(46px,6.6vw,104px); aspect-ratio:1; border-radius:50%;
+  display:grid;place-items:center; color:#ffe8b5;
+  background: radial-gradient(ellipse at 32% 22%,#ffd1ad96,transparent 15%),
+    repeating-linear-gradient(71deg,transparent 0 7px,#fdd5a00c 8px 9px),
+    radial-gradient(circle at 32% 23%,#be5d55,#903647 54%,#531826 80%,#bb7770);
+  border:1px solid #e6bca778; box-shadow:inset -4px -6px 12px #400a1f45,2px 6px 8px #08151650;
+  font:italic 600 clamp(17px,2.4vw,36px)/1 Georgia,serif;
+  animation: winter-swing 6.4s ease-in-out infinite alternate; transform-origin:50% -52px;
+}
+.baubles i { top:22%; right:59%; width:30%; background:radial-gradient(circle at 30% 23%,#fff3c9,#c6a463 36%,#815d37 75%,#c7ab78);animation-delay:-2.2s; }
+.baubles b::before,.baubles i::before { content:"";position:absolute;bottom:100%;left:50%;width:1px;height:40vh;background:#f2d89bb0; }
+.baubles b::after,.baubles i::after { content:"";position:absolute;bottom:98%;width:21%;height:8%;border-radius:3px 3px 0 0;background:repeating-linear-gradient(90deg,#b09562 0 2px,#e6d4a0 3px 4px); }
+@keyframes winter-swing { from { rotate:-2deg; } to { rotate:2deg; } }
+.gallery { background:radial-gradient(ellipse at 40% 42%,#edf6ecdf,#9cbdb4cd 68%,#5f8781cb);border-color:#d6e8d785; }
+.gallery::before { background-image:repeating-linear-gradient(135deg,transparent 0 14px,#eff7ee24 15px,transparent 16px 31px);background-size:auto;mask-image:none; }
+.winter-gift {
+  position:absolute;z-index:5;bottom:3%;right:3%;width:clamp(52px,6.5vw,86px);height:clamp(55px,7vw,91px);
+  border:0;background:transparent;isolation:isolate;rotate:-7deg;
+}
+.gift-box,.gift-lid {
+  position:absolute;left:15%;bottom:3%;width:70%;height:48%;border-radius:2px 2px 5px 5px;
+  background:linear-gradient(90deg,transparent 39%,#eac584 40%,#fff1c1 45%,#be9658 57%,transparent 58%),
+    repeating-linear-gradient(135deg,#9b3341 0 5px,#a53a47 5px 10px);
+  box-shadow:inset 0 3px 5px #50212999,2px 4px 5px #12262660;
+}
+.gift-lid { left:10%;bottom:44%;width:80%;height:16%;border-radius:2px;box-shadow:inset 0 1px #ffdbb0a3,0 3px 1px #5f172c70; }
+.gift-lid::before,.gift-lid::after {
+  content:"";position:absolute;bottom:95%;right:48%;width:35%;height:150%;border:4px solid #e7c58c;
+  border-radius:75% 80% 10% 70%;transform:rotate(12deg);box-shadow:inset 0 0 0 1px #8f754f;
+}
+.gift-lid::after {right:auto;left:48%;transform:scaleX(-1) rotate(12deg);}
+.gift-charm { position:absolute;bottom:26%;left:0;width:100%;opacity:0;color:#ffedab;font: bold 34px/1 Georgia;text-shadow:0 0 12px #ffe2a8; }
+.winter-gift:hover .gift-lid { translate:0 -2px; }
+.winter-gift.open .gift-lid { transform:translate(24%,-145%) rotate(18deg); }
+.winter-gift.open .gift-charm { transform:translateY(-56%);opacity:1; }
+.gift-lid,.gift-charm { transition:transform .4s cubic-bezier(.15,.83,.3,1.22),opacity .25s; }
+.gift-spark { position:absolute;left:50%;top:48%;pointer-events:none;color:#fff4c4;text-shadow:0 0 5px #9f662a;font:18px/1 Georgia; }
+@media (max-width:680px) {
+  .arcade-home::before { width:22px;height:16px;top:-3px; }
+  .winter-garland { width:63%;height:42px; }
+  .baubles {right:5%;height:40%;width:95px;}
+  .winter-gift {right:4%;bottom:5%;}
+}
+@media (max-height:520px) { .baubles { height:32%; } .winter-garland { height:34px; } }
+@media (prefers-reduced-motion:reduce) {
+  .baubles i,.baubles b { animation:none; }
+  .gift-lid,.gift-charm { transition:none; }
+}
+.pixel-snow { image-rendering:pixelated; }
+.garland-lights { position:absolute;right:0;top:0;width:74%;height:clamp(42px,8vh,84px);pointer-events:none; }
+.garland-lights i {
+  position:absolute;width:6px;height:9px;border-radius:35% 35% 60% 60%;translate:-50% 0;
+  color:#ffc578;background:#fff0c1;box-shadow:0 0 4px 1px currentColor,0 0 14px 4px #ffae5760;
+  animation:winter-lamp 3.8s ease-in-out infinite alternate;
+}
+.garland-lights i:nth-child(4n) {color:#dc7782;background:#ffd1ce;}
+@keyframes winter-lamp { from {opacity:.68;} to {opacity:1;} }
+@media (max-width:680px) { .garland-lights {width:63%;height:42px;} .garland-lights i {width:4px;height:6px;} }
+@media (max-height:520px) { .garland-lights {height:34px;} }
+@media (prefers-reduced-motion:reduce) { .garland-lights i {animation:none;} }

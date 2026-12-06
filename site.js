@@ -1,24 +1,8 @@
-﻿const deck = document.querySelector(".deck");
+const deck = document.querySelector(".deck");
 const cards = [...deck.querySelectorAll(".card")];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const dotWave = document.querySelector(".dot-wave");
-const dotLight = document.querySelector(".dot-light");
-const dotContext = dotWave.getContext("2d");
 const equalizer = document.querySelector("#equalizer");
 const equalizerContext = equalizer.getContext("2d");
-let dotSize;
-let dotFrame = 0;
-let lastDotPaint = -Infinity;
-let wavePhase = 0;
-
-document.addEventListener("pointermove", event => {
-  if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-  dotLight.style.setProperty("--light-x", event.clientX + "px");
-  dotLight.style.setProperty("--light-y", event.clientY + "px");
-  dotLight.setAttribute("data-visible", "");
-}, { passive: true });
-document.documentElement.addEventListener("pointerleave", () => dotLight.removeAttribute("data-visible"));
-
 function fitCanvas(canvas, context) {
   const { width, height } = canvas.getBoundingClientRect();
   const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -26,45 +10,6 @@ function fitCanvas(canvas, context) {
   canvas.height = Math.round(height * ratio);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   return { width, height };
-}
-
-function drawDotWave() {
-  const { width, height } = dotSize;
-  const step = Math.max(width < 680 ? 8 : 11, Math.sqrt(width * height / 14000));
-  const layers = Array.from({ length: 12 }, () => new Path2D());
-  dotContext.clearRect(0, 0, width, height);
-  for (let x = 0; x <= width + step; x += step) {
-    const column = x / Math.max(width, 1);
-    for (let row = -60; row < height + 60; row += step) {
-      const phase = column * 9 + row * .012 - wavePhase;
-      const y = row + 26 * Math.sin(phase) + 11 * Math.cos(phase * .64);
-      const crest = Math.pow(.5 + .5 * Math.sin(phase - 1), 2.6);
-      const depth = .22 + .78 * Math.abs(y / Math.max(height, 1) - .45) * 1.65;
-      const radius = step * (.065 + .36 * crest * depth);
-      const layer = layers[Math.min(layers.length - 1, Math.round(crest * depth * (layers.length - 1)))];
-      layer.moveTo(x + radius, y);
-      layer.arc(x, y, radius, 0, 2 * Math.PI);
-    }
-  }
-  layers.forEach((layer, index) => {
-    dotContext.fillStyle = "rgba(28, 31, 35, " + (.12 + .57 * index / (layers.length - 1)) + ")";
-    dotContext.fill(layer);
-  });
-}
-
-function animateDotWave(timestamp) {
-  if (timestamp - lastDotPaint >= 32) {
-    if (Number.isFinite(lastDotPaint)) wavePhase += Math.min(timestamp - lastDotPaint, 64) * .00165;
-    lastDotPaint = timestamp;
-    drawDotWave();
-  }
-  dotFrame = requestAnimationFrame(animateDotWave);
-}
-
-function syncDotMotion() {
-  cancelAnimationFrame(dotFrame);
-  lastDotPaint = -Infinity;
-  if (!reducedMotion.matches) dotFrame = requestAnimationFrame(animateDotWave);
 }
 
 let rotating = false;
@@ -266,17 +211,13 @@ function stopEqualizer() {
 }
 
 function resizeArtwork() {
-  dotSize = fitCanvas(dotWave, dotContext);
-  drawDotWave();
   equalizerSize = fitCanvas(equalizer, equalizerContext);
   drawEqualizer(performance.now());
 }
 
 loadSpectrum();
 resizeArtwork();
-syncDotMotion();
 syncEqualizerMotion();
-reducedMotion.addEventListener("change", syncDotMotion);
 reducedMotion.addEventListener("change", syncEqualizerMotion);
 window.addEventListener("resize", resizeArtwork);
 window.addEventListener("fregat:view", syncEqualizerMotion);
