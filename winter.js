@@ -1,5 +1,116 @@
 (() => {
+  const settings = { color: "#ffffff", variant: "snowflake", density: .5, speed: 1, wind: .25,
+    flakeSize: 1, pixelSize: 3, glow: .8, mouseInteraction: true };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const pointer = { x: 0, y: 0, active: false };
+
+  function flakeSprite() {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 15;
+    const brush = sprite.getContext("2d");
+    brush.fillStyle = settings.color;
+    brush.shadowColor = settings.color;
+    brush.shadowBlur = settings.glow;
+    const rows = ["000010000","000111000","100010001","110010011","011111110",
+      "110010011","100010001","000111000","000010000"];
+    rows.forEach((row, y) => [...row].forEach((cell, x) => {
+      if (cell === "1") brush.fillRect(x + 3, y + 3, 1, 1);
+    }));
+    return brush.getImageData(0, 0, 15, 15).data;
+  }
+  const sprite = flakeSprite();
+  // Cache only visible pixels. Both snow layers reuse the original glowing sprite.
+  const mask = [];
+  for (let y = 0; y < 15; y++) {
+    for (let x = 0; x < 15; x++) {
+      const alpha = sprite[(y * 15 + x) * 4 + 3];
+      if (alpha) mask.push({ dx: x - 7, dy: y - 7, alpha });
+    }
+  }
+
+  class PixelSnow {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.flakes = [];
+      this.bounds = canvas.getBoundingClientRect();
+      this.resize();
+    }
+    resize() {
+      const box = this.canvas.getBoundingClientRect();
+      this.bounds = box;
+      if (!box.width || !box.height) return;
+      this.canvas.width = Math.ceil(box.width / settings.pixelSize);
+      this.canvas.height = Math.ceil(box.height / settings.pixelSize);
+      this.ctx.imageSmoothingEnabled = false;
+      this.image = this.ctx.createImageData(this.canvas.width, this.canvas.height);
+      this.pixels = new Uint32Array(this.image.data.buffer);
+      const count = Math.min(290, Math.ceil(box.width * box.height * settings.density / 2600));
+      this.flakes = Array.from({length:count}, () => ({
+        x:Math.random() * box.width, y:Math.random() * box.height,
+        depth:Math.random() ** 2, phase:Math.random() * Math.PI * 2
+      }));
+      this.paint(0, 0);
+    }
+    paint(dt, time) {
+      const { width, height, left, top } = this.bounds;
+      if (!width || !height) return;
+      const ctx = this.ctx;
+      const stride = this.image.width;
+      this.pixels.fill(0);
+      for (const flake of this.flakes) {
+        const speed = (18 + 52 * flake.depth) * settings.speed;
+        flake.x += dt * (speed * settings.wind + Math.sin(time * .65 + flake.phase) * 7);
+        flake.y += dt * speed;
+        if (settings.mouseInteraction && pointer.active) {
+          const dx = flake.x - (pointer.x - left), dy = flake.y - (pointer.y - top);
+          const squared = dx * dx + dy * dy;
+          if (squared > 0 && squared < 110 * 110) {
+            const distance = Math.sqrt(squared);
+            const push = dt * (110 - distance) * 1.65 / distance;
+            flake.x += dx * push;
+            flake.y += dy * push;
+          }
+        }
+        flake.x = (flake.x + width + 60) % (width + 40) - 20;
+        if (flake.y > height + 12) flake.y = -12;
+        const x = Math.round(flake.x / settings.pixelSize), y = Math.round(flake.y / settings.pixelSize);
+        const opacity = .35 + flake.depth * .6;
+        if (flake.depth < .68) {
+          if (x >= 0 && x < stride && y >= 0 && y < this.image.height)
+            this.pixels[y * stride + x] = (Math.round(255 * opacity) << 24) | 0xffffff;
+        } else {
+          for (const { dx, dy, alpha } of mask) {
+            const px = x + dx, py = y + dy;
+            if (px >= 0 && px < stride && py >= 0 && py < this.image.height)
+              this.pixels[py * stride + px] = (Math.round(alpha * opacity) << 24) | 0xffffff;
+          }
+        }
+      }
+      ctx.putImageData(this.image, 0, 0);
+    }
+  }
+
+  const layers = [...document.querySelectorAll(".pixel-snow")].map(canvas => new PixelSnow(canvas));
+  let frame = 0, last = 0;
+  function snowFrame(time) {
+    const interval = document.body.classList.contains("arcade") ? 32 : 16;
+    if (!last || time - last >= interval) {
+      const dt = last ? Math.min((time - last) / 1000, .08) : 0;
+      for (const layer of layers) layer.paint(dt, time / 1000);
+      last = time;
+    }
+    frame = requestAnimationFrame(snowFrame);
+  }
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    pointer.active = false;
+    if (!document.hidden && !motion.matches && !document.body.classList.contains("in-maze")) {
+      frame = requestAnimationFrame(snowFrame);
+    }
+  }
+
   // Draw the fir once per layout change. The lights have a separate, lightweight animation.
   const garland = document.querySelector(".winter-garland");
   const lights = document.createElement("div");
@@ -40,24 +151,22 @@
       lights.append(lamp);
     }
   }
-  const resize = new ResizeObserver(paintGarland);
-  resize.observe(garland);
-  function syncSnow() {
-    document.body.classList.toggle('snow-paused', document.hidden);
-  }
-  document.addEventListener('visibilitychange', syncSnow);
-  syncSnow();
-
-  const sky = document.querySelector(".winter-sky");
-  let drift = 0;
-  document.addEventListener("pointermove", event => {
-    if (event.pointerType !== "mouse" || motion.matches || document.body.classList.contains("arcade")) return;
-    const offset = Math.round((event.clientX / innerWidth - .5) * 12);
-    if (offset !== drift) {
-      drift = offset;
-      sky.style.setProperty("--snow-offset", offset + "px");
+  const resize = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === garland) paintGarland();
+      else layers.find(layer => layer.canvas === entry.target)?.resize();
     }
-  }, { passive: true });
+  });
+  layers.forEach(layer => resize.observe(layer.canvas));
+  resize.observe(garland);
+  document.addEventListener("pointermove", e => {
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = e.pointerType === "mouse";
+  }, {passive:true});
+  document.documentElement.addEventListener("pointerleave", () => { pointer.active = false; });
+  document.addEventListener("visibilitychange", syncMotion);
+  window.addEventListener("fregat:view", syncMotion);
+  motion.addEventListener("change", syncMotion);
+  syncMotion();
 
   const gift = document.querySelector(".winter-gift");
   let timer;
