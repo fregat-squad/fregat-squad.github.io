@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="192" viewBox="0 0 240 192">
+  <!-- Each row repeats 48px downwind on the next tile. -->
+  <defs>
+    <pattern id="snow" width="240" height="192" patternUnits="userSpaceOnUse" patternTransform="skewX(14.03624)">
+      <g fill="#fff">
+        <path opacity=".5" d="M12 14h2v2h-2z M135 28h3v3h-3z M69 120h2v2h-2z M182 87h2v2h-2z M219 160h3v3h-3z M80 59h2v2h-2z"/>
+        <path opacity=".85" d="M38 69h2v3h3v2h-3v3h-2v-3h-3v-2h3z M151 145h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="240" height="192" fill="url(#snow)"/>
+</svg>
